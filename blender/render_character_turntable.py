@@ -32,7 +32,7 @@ def build():
 
     points = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
     lo = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
-    hi = Vector((max(p.x for p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
+    hi = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     center = (lo + hi) * 0.5
     convert = Matrix.Rotation(math.pi / 2, 4, "X")
     for obj in meshes:
