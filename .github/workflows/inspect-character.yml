@@ -1,0 +1,35 @@
+name: Character asset inspection
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - film-pipeline
+    paths:
+      - "white_mesh.obj"
+      - "blender/inspect_character.py"
+      - ".github/workflows/inspect-character.yml"
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Inspect character mesh
+        run: |
+          blender --background --python blender/inspect_character.py
+
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: character-inspection
+          path: output/character_inspection.json
+          if-no-files-found: error
