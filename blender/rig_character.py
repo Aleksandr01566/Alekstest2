@@ -5,7 +5,7 @@ and kept in its detected source Z-up orientation.
 from pathlib import Path
 import json
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Matrix
 import bmesh
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +39,7 @@ def import_mesh():
     world = mesh.matrix_world.copy()
     for v in mesh.data.vertices:
         v.co = (world @ v.co - center) * factor
-    mesh.matrix_world.identity()
+    mesh.matrix_world = Matrix.Identity(4)
     mesh.name = "CHARACTER_MESH__working_copy"
 
     # Recalculate normals on the working copy; keep original source file untouched.
