@@ -226,11 +226,11 @@ def build():
     character = import_character()
 
     # Camera and cinematic lighting.
-    bpy.ops.object.camera_add(location=(0.0, -11.8, 5.0))
+    bpy.ops.object.camera_add(location=(0.0, -13.2, 5.0))
     camera = bpy.context.object
     camera.name = "CAM_Main_Wide"
-    aim(camera, (0, 0.65, 1.55))
-    camera.data.lens = 42
+    aim(camera, (0, 0.65, 1.30))
+    camera.data.lens = 40
     bpy.context.scene.camera = camera
     area("LIGHT_Key_Softbox", (-3.5, -3.0, 6.0), 950, 5.0, (1.0, 0.78, 0.58), (0, 1, 1))
     area("LIGHT_Fill", (4.0, -2.0, 4.0), 650, 4.0, (0.68, 0.82, 1.0), (0, 1, 1))
