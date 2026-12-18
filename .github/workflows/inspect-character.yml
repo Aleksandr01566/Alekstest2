@@ -41,13 +41,15 @@ jobs:
         run: |
           blender --background --python blender/render_character_turntable.py
 
+      - name: List generated outputs
+        if: always()
+        run: |
+          find output -maxdepth 3 -type f -printf '%p %s bytes\\n' || true
+
       - name: Upload inspection report and preview renders
         uses: actions/upload-artifact@v4
         with:
           name: character-inspection
           path: |
-            output/character_inspection.json
-            output/character_turntable/*.png
-            output/rovno_povesit_blockout.blend
-            output/rovno_povesit_preview.png
+            output/
           if-no-files-found: error
