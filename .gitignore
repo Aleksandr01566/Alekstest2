@@ -1,0 +1,16 @@
+# Blender generated files
+*.blend1
+*.blend@
+*.blend~
+
+# Render output and caches
+output/
+renders/
+cache/
+__pycache__/
+*.pyc
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
