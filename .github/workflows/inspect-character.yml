@@ -13,6 +13,7 @@ on:
       - "blender/rig_character.py"
       - "blender/render_rig_pose_test.py"
       - "blender/animate_rovno_povesit.py"
+      - "blender/render_animation_keyframes.py"
       - "blender/build_rovno_povesit.py"
       - "blender/render_blockout_preview.py"
       - ".github/workflows/inspect-character.yml"
@@ -49,15 +50,28 @@ jobs:
           test -s output/rig_pose_tests/reach_left_z.png
           test -s output/rig_pose_tests/both_arms_z.png
 
+      - name: Build living room blockout
+        run: |
+          blender --background --python blender/build_rovno_povesit.py
+          test -s output/rovno_povesit_blockout.blend
+
       - name: Animate 60-second storyboard
         run: |
           blender --background --python blender/animate_rovno_povesit.py
           test -s output/rovno_povesit_animated.blend
 
-      - name: Build living room blockout
+      - name: Render animated storyboard keyframes
         run: |
-          blender --background --python blender/build_rovno_povesit.py
-          test -s output/rovno_povesit_blockout.blend
+          blender --background --python blender/render_animation_keyframes.py
+          test -s output/storyboard_frames/frame_0001.png
+          test -s output/storyboard_frames/frame_0120.png
+          test -s output/storyboard_frames/frame_0360.png
+          test -s output/storyboard_frames/frame_0660.png
+          test -s output/storyboard_frames/frame_0840.png
+          test -s output/storyboard_frames/frame_1080.png
+          test -s output/storyboard_frames/frame_1260.png
+          test -s output/storyboard_frames/frame_1360.png
+          test -s output/storyboard_frames/frame_1440.png
 
       - name: Render living room preview
         run: |
