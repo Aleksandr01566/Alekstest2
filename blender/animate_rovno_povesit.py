@@ -96,6 +96,78 @@ def main():
         obj.parent = set_root
         obj.matrix_world = world
 
+    # Reveal a stylized planet when the room breaks into weightlessness.
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=3.35, location=(0, 6.5, 1.35))
+    planet = bpy.context.object
+    planet.name = "PLANET_Ocean"
+    for poly in planet.data.polygons:
+        poly.use_smooth = True
+    ocean = bpy.data.materials.new("PLANET_Ocean_Blue")
+    ocean.diffuse_color = (0.035, 0.16, 0.34, 1)
+    ocean.use_nodes = True
+    ocean.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.035, 0.16, 0.34, 1)
+    ocean.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value = 0.8
+    planet.data.materials.append(ocean)
+
+    land = bpy.data.materials.new("PLANET_Land_Green")
+    land.diffuse_color = (0.12, 0.38, 0.20, 1)
+    land.use_nodes = True
+    land.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.12, 0.38, 0.20, 1)
+    land.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value = 0.9
+    for name, location, scale in [
+        ("Land_A", (-1.0, 3.25, 2.45), (0.85, 0.10, 0.42)),
+        ("Land_B", (0.95, 3.22, 1.25), (0.72, 0.10, 0.55)),
+        ("Land_C", (0.10, 3.20, 3.45), (0.46, 0.08, 0.28)),
+        ("Land_D", (-1.55, 3.32, 0.65), (0.38, 0.07, 0.25)),
+    ]:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1, location=location)
+        patch = bpy.context.object
+        patch.name = "PLANET_" + name
+        patch.scale = scale
+        patch.data.materials.append(land)
+        for poly in patch.data.polygons:
+            poly.use_smooth = True
+        world = patch.matrix_world.copy()
+        patch.parent = planet
+        patch.matrix_world = world
+
+    star_mat = bpy.data.materials.new("PLANET_Stars")
+    star_mat.diffuse_color = (0.85, 0.9, 1.0, 1)
+    star_mat.use_nodes = True
+    star_bsdf = star_mat.node_tree.nodes.get("Principled BSDF")
+    star_bsdf.inputs["Base Color"].default_value = (0.85, 0.9, 1.0, 1)
+    star_bsdf.inputs["Emission Color"].default_value = (0.65, 0.78, 1.0, 1)
+    star_bsdf.inputs["Emission Strength"].default_value = 1.8
+    star_positions = [
+        (-5.0, 8.7, 4.2), (-3.8, 8.9, 0.1), (-2.2, 9.0, 4.8), (-0.7, 9.2, 4.4),
+        (1.1, 8.8, 4.7), (2.8, 9.1, 0.0), (4.6, 8.8, 3.9), (5.2, 9.0, 1.8),
+        (-4.6, 9.2, 2.1), (3.9, 9.2, 4.6), (-1.9, 9.1, -0.5), (1.9, 9.0, -0.4)
+    ]
+    for index, location in enumerate(star_positions):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=4, radius=0.035, location=location)
+        star = bpy.context.object
+        star.name = "PLANET_Star_%02d" % index
+        star.data.materials.append(star_mat)
+        for poly in star.data.polygons:
+            poly.use_smooth = True
+
+    planet.hide_render = True
+    planet.keyframe_insert(data_path="hide_render", frame=839)
+    planet.hide_render = False
+    planet.keyframe_insert(data_path="hide_render", frame=840)
+    planet.rotation_euler[2] = 0.0
+    planet.keyframe_insert(data_path="rotation_euler", index=2, frame=840)
+    planet.rotation_euler[2] = 0.75
+    planet.keyframe_insert(data_path="rotation_euler", index=2, frame=1440)
+
+    shell_prefixes = ("ROOM_", "Baseboard", "Back_Baseboard", "Ceiling_Cornice")
+    for obj in list(scene.objects):
+        if obj.name.startswith(shell_prefixes):
+            obj.hide_render = False
+            obj.keyframe_insert(data_path="hide_render", frame=839)
+            obj.hide_render = True
+            obj.keyframe_insert(data_path="hide_render", frame=840)
+
     # New coverage cameras: a face close-up and a picture insert.
     face_cam = add_camera("CAM_Character_Close", (0.9, 0.65, 1.95), (0.9, -2.75, 1.55), 58)
     picture_cam = add_camera("CAM_Picture_Insert", (0.75, 0.0, 2.35), (0.75, 3.12, 2.35), 42)
@@ -171,6 +243,8 @@ def main():
     scene.render.ffmpeg.format = "MPEG4"
     scene.render.filepath = str(OUT / "rovno_povesit_final.mp4")
     scene.view_settings.view_transform = "AgX"
+    if scene.world:
+        scene.world.color = (0.008, 0.014, 0.04)
     scene["stage"] = "60-second animated storyboard pass; pose and timing review required before final render"
     scene["duration_seconds"] = 60
     scene["frame_rate"] = 24
