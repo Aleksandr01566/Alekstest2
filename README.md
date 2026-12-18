@@ -1,41 +1,46 @@
-# Cartoon Film Pipeline
+# Cartoon Film Pipeline — «Ровно повесить»
 
-A Blender-based starter project for turning a character model and a written story into animated short films.
+Blender-based production pipeline for a short stylized 3D comedy. The working branch is `film-pipeline`; the original `main` branch and source assets are kept untouched.
 
-## Current source assets
+## Source assets
 
-The original character assets are kept in the repository root for now:
+- `white_mesh.obj` — primary character mesh.
+- JPG/GIF turnaround, expression, hand and pose sheets — visual reference set matching the supplied hoodie/shorts character.
+- SVG sheets — retained as a separate alternate design; do not mix their design details into the OBJ character.
+- All original source assets are preserved. Generated files live under `output/` and are not committed.
 
-- `white_mesh.obj` — primary 3D mesh to inspect and prepare.
-- `character_front (1).svg`, `character_back (1).svg`, `character_three_quarter (1).svg` — character views/reference drawings.
-- `character_layers_v2.svg` — layered character artwork; may help with appearance and facial/2D elements.
-- JPG/GIF files — retained as visual references until their contents are reviewed.
+## Current pipeline
 
-Nothing in the original asset set is deleted in this setup branch.
+1. **Mesh inspection** — the OBJ is one connected, closed mesh with 96,097 vertices and 192,270 triangles. Source Z is the dominant axis; the model is already Z-up.
+2. **Character preparation** — a working copy is normalized to 1.7 m. A 19-bone skeleton is generated. Bone Heat failed on the fused mesh, so a nearest-bone-segment fallback assigns weights to all vertices. This is a first-pass rig; joint deformation still needs artistic review.
+3. **Environment** — a procedural living room is built with sofa, coffee table, rug, sideboard, lamp, plant and crooked picture.
+4. **Animation** — a 60-second / 24 fps storyboard master includes character reach, picture correction, room tilt, planet reveal, weightlessness and the falling-picture gag. Camera cuts are defined by timeline markers.
+5. **Sound** — `audio/generate_audio.py` creates an original 60-second music-and-effects mix using Python's standard library.
+6. **Previsualization** — Workbench renders representative frames and a 12 fps / 640×360 animatic video. This is a timing and staging preview, not the final high-quality render.
 
 ## Quick start
 
-1. Install Blender 4.x.
-2. Clone this repository and open Blender.
-3. In Blender, choose **Scripting**, open `blender/build_preview.py`, and run it.
-4. The script imports `white_mesh.obj`, creates a simple studio preview, and saves `output/character_preview.blend`.
+Install Blender 4.x and FFmpeg, then run these commands from the repository root:
 
-The preview script is an initial import/inspection aid, not a finished rig or film generator.
+```bash
+blender --background --python blender/inspect_character.py
+blender --background --python blender/rig_character.py
+blender --background --python blender/build_rovno_povesit.py
+blender --background --python blender/animate_rovno_povesit.py
+python3 audio/generate_audio.py
+blender --background --python blender/render_movie_preview.py
+ffmpeg -y -framerate 12 -i output/movie_frames/frame_%04d.png -i output/audio/rovno_povesit_mix.wav -c:v libx264 -pix_fmt yuv420p -crf 22 -c:a aac -b:a 160k -movflags +faststart -shortest output/rovno_povesit_animatic.mp4
+```
 
-## Planned pipeline
+For a smaller storyboard review, use `blender/render_animation_keyframes.py` to render ten key frames.
 
-1. Inspect and normalize the supplied character mesh.
-2. Prepare a controllable character (rigging, weights, facial controls where feasible).
-3. Convert a screenplay into shots, actions, locations, and timing.
-4. Generate or assemble environments and props.
-5. Animate, light, render, and assemble picture and sound.
+## Final render
 
-Automatic rigging and facial animation depend on the topology and construction of the source model. Some characters will need manual correction.
+The animated master is saved as `output/rovno_povesit_animated.blend`. The current MP4 is an animatic preview. A final-quality render should be made from this master using Eevee at 1920×1080 / 24 fps, followed by final sound-level, timing and deformation review. The rig's automatic fallback weights are not a substitute for manual skin-weight refinement.
 
 ## Project layout
 
-- `assets/` — organized assets as they are reviewed and migrated.
-- `blender/` — Blender Python tools.
-- `scenes/` — generated scene descriptions and shot builders.
-- `output/` — local renders and Blender files (normally not committed).
-- `docs/` — workflow and technical notes.
+- `audio/` — original sound generator.
+- `blender/` — inspection, rigging, scene, animation and render scripts.
+- `docs/` — asset review, shot list, script and sound cue sheet.
+- `output/` — local Blender files, previews, audio and video (ignored by git).
