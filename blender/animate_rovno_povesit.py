@@ -251,8 +251,11 @@ def main():
     scene["story_note"] = "Character faces the picture; one-arm reach, brief correction, room tilt, floating gag, falling nail and picture."
     for action in bpy.data.actions:
         for fcurve in action.fcurves:
+            interpolation = "CONSTANT" if fcurve.data_path == "hide_render" else "BEZIER"
             for key in fcurve.keyframe_points:
-                key.interpolation = "BEZIER"
+                key.interpolation = interpolation
+    scene.frame_set(1)
+    scene.camera = main_cam
     bpy.ops.wm.save_as_mainfile(filepath=str(DEST))
     print("Saved animated master:", DEST)
     print("Camera cuts:", len(coverage), "Frame range:", scene.frame_start, scene.frame_end)
