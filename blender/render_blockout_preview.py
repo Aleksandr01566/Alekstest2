@@ -12,9 +12,15 @@ if not BLEND.exists():
     raise FileNotFoundError(BLEND)
 bpy.ops.wm.open_mainfile(filepath=str(BLEND))
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT" if hasattr(bpy.types, "EEVEE_NEXT") else "BLENDER_EEVEE"
-scene.render.resolution_x = 1280
-scene.render.resolution_y = 720
+scene.render.engine = "BLENDER_WORKBENCH"
+scene.display.shading.type = "SOLID"
+scene.display.shading.light = "STUDIO"
+scene.display.shading.color_type = "MATERIAL"
+scene.display.shading.show_shadows = True
+scene.display.shading.show_cavity = True
+scene.display.shading.cavity_type = "BOTH"
+scene.render.resolution_x = 960
+scene.render.resolution_y = 540
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 scene.render.filepath = str(PREVIEW)
