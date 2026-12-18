@@ -7,7 +7,7 @@ on:
       - film-pipeline
     paths:
       - "white_mesh.obj"
-      - "blender/inspect_character.py"
+      - "blender/inspect_character.py"\n      - "blender/render_character_turntable.py"
       - ".github/workflows/inspect-character.yml"
 
 jobs:
@@ -27,7 +27,7 @@ jobs:
         run: |
           blender --background --python blender/inspect_character.py
 
-      - name: Upload inspection report
+      - name: Render character diagnostic views\n        run: |\n          blender --background --python blender/render_character_turntable.py\n\n      - name: Upload inspection report
         uses: actions/upload-artifact@v4
         with:
           name: character-inspection
