@@ -5,12 +5,12 @@ The source OBJ is imported unchanged; character rigging is a separate stage.
 """
 from pathlib import Path
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "white_mesh.obj"
 OUT = ROOT / "output"
-BLEND = OUT / " ровно_повесить_blockout.blend".strip()
+BLEND = OUT / "rovno_povesit_blockout.blend"
 FPS = 24
 DURATION = 60
 
@@ -84,12 +84,17 @@ def import_character():
     height = max(hi.z - lo.z, 1e-5)
     root = bpy.data.objects.new("CHARACTER_ROOT__rig_pending", None)
     bpy.context.collection.objects.link(root)
-    for o in meshes:
-        o.location -= center
-        o.parent = root
-    root.location = (0, -1.35, 0.02 + height * 0.5 * (1.7 / height))
     factor = 1.7 / height
-    root.scale = (factor, factor, factor)
+    # Bake each imported object's world transform into its vertices, then normalize
+    # around the combined character bounds. This avoids double transforms on parenting.
+    for o in meshes:
+        world_matrix = o.matrix_world.copy()
+        for vertex in o.data.vertices:
+            world_co = world_matrix @ vertex.co
+            vertex.co = (world_co - center) * factor
+        o.matrix_world = Matrix.Identity(4)
+        o.parent = root
+    root.location = (0, -1.35, 0.87)
     root["pipeline_note"] = "Imported geometry only; rig, weights and facial controls pending inspection."
     return root
 
