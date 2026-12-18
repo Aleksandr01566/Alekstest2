@@ -8,18 +8,6 @@ OUT = ROOT / "output" / "eevee_samples"
 
 
 def camera_for(frame):
-    if frame < 120:
-        return "CAM_Main_Wide"
-    if frame < 300:
-        return "CAM_Character_Close"
-    if frame < 450:
-        return "CAM_Picture_Insert"
-    if frame < 1080:
-        return "CAM_Main_Wide"
-    if frame < 1260:
-        return "CAM_Character_Close"
-    if frame < 1360:
-        return "CAM_Picture_Insert"
     return "CAM_Main_Wide"
 
 
