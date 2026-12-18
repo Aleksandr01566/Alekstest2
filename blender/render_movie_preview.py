@@ -31,6 +31,7 @@ def main():
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_WORKBENCH"
     scene.display.shading.type = "SOLID"
+    scene.display.shading.background_type = "WORLD"
     scene.display.shading.light = "STUDIO"
     scene.display.shading.color_type = "MATERIAL"
     scene.display.shading.show_shadows = True
