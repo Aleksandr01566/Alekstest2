@@ -81,7 +81,7 @@ def import_character():
         if len(rigs) != 1:
             raise RuntimeError("Rig file did not contain exactly one armature")
         rig = rigs[0]
-        rig.location = (0, -1.35, 0.87)
+        rig.location = (0.90, -2.75, 0.87)
         rig["pipeline_note"] = "First-pass deform rig with automatic weights; production deformation review pending."
         return rig
 
@@ -109,7 +109,7 @@ def import_character():
             vertex.co = (world_matrix @ vertex.co - center) * factor
         obj.matrix_world = Matrix.Identity(4)
         obj.parent = root
-    root.location = (0, -1.35, 0.87)
+    root.location = (0.90, -2.75, 0.87)
     root["pipeline_note"] = "Fallback imported mesh; validated rig file was not found."
     return root
 
