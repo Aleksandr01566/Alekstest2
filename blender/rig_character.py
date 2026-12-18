@@ -4,6 +4,7 @@ and kept in its detected source Z-up orientation.
 """
 from pathlib import Path
 import json
+import math
 import bpy
 from mathutils import Vector, Matrix
 import bmesh
@@ -93,6 +94,38 @@ def create_armature():
     return rig
 
 
+def distance_to_segment(point, start, end):
+    segment = end - start
+    length_sq = segment.length_squared
+    if length_sq <= 1e-12:
+        return (point - start).length
+    t = max(0.0, min(1.0, (point - start).dot(segment) / length_sq))
+    closest = start + t * segment
+    return (point - closest).length
+
+
+def assign_spatial_fallback_weights(mesh, rig):
+    # Bone heat can fail on dense fused stylized meshes. Use a deterministic
+    # nearest-segment blend as a safe first-pass fallback, never leave vertices unweighted.
+    for group in list(mesh.vertex_groups):
+        mesh.vertex_groups.remove(group)
+    groups = {bone.name: mesh.vertex_groups.new(name=bone.name) for bone in rig.data.bones if bone.use_deform}
+    segments = [(bone.name, bone.head_local.copy(), bone.tail_local.copy()) for bone in rig.data.bones if bone.use_deform]
+    sigma = 0.105
+    for vertex in mesh.data.vertices:
+        point = vertex.co
+        ranked = sorted((distance_to_segment(point, head, tail), name) for name, head, tail in segments)
+        nearest = ranked[:3]
+        raw = [(name, math.exp(-((distance / sigma) ** 2))) for distance, name in nearest]
+        total = sum(weight for _, weight in raw)
+        if total <= 1e-12:
+            raw = [(nearest[0][1], 1.0)]
+            total = 1.0
+        for name, weight in raw:
+            if weight / total > 1e-5:
+                groups[name].add([vertex.index], weight / total, "REPLACE")
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     mesh, factor = import_mesh()
@@ -102,14 +135,23 @@ def main():
     mesh.select_set(True)
     rig.select_set(True)
     bpy.context.view_layer.objects.active = rig
-    try:
-        bpy.ops.object.parent_set(type="ARMATURE_AUTO")
-    except Exception as exc:
-        raise RuntimeError("Automatic bone-heat weighting failed: %s" % exc)
-
+    bpy.ops.object.parent_set(type="ARMATURE_AUTO")
     armature_modifiers = [m for m in mesh.modifiers if m.type == "ARMATURE"]
     if not armature_modifiers:
-        raise RuntimeError("Armature modifier was not created")
+        # Ensure a working armature modifier even when automatic bone heat fails.
+        modifier = mesh.modifiers.new("CHARACTER_RIG", "ARMATURE")
+        modifier.object = rig
+        armature_modifiers = [modifier]
+
+    assigned = 0
+    for v in mesh.data.vertices:
+        if sum(g.weight for g in v.groups) > 1e-6:
+            assigned += 1
+    weight_method = "automatic_bone_heat"
+    if assigned != len(mesh.data.vertices):
+        assign_spatial_fallback_weights(mesh, rig)
+        weight_method = "nearest_bone_segment_fallback"
+
     assigned = 0
     unweighted = 0
     total_weight_min = None
@@ -138,10 +180,13 @@ def main():
         "unweighted_vertices": unweighted,
         "weight_sum_min": total_weight_min,
         "weight_sum_max": total_weight_max,
-        "status": "PASS" if unweighted == 0 else "REVIEW",
-        "note": "First-pass automatic bone-heat weights. Visual deformation tests are still required before production animation."
+        "weight_method": weight_method,
+        "status": "PASS" if unweighted == 0 else "FAIL",
+        "note": "Spatial fallback is an initial approximation for this fused mesh. Joint deformation and silhouette must be reviewed in posed renders before production animation."
     }
     REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    if unweighted:
+        raise RuntimeError("Rig validation failed: %d unweighted vertices" % unweighted)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
     print(json.dumps(report, indent=2))
     print("Saved rig test:", BLEND)
