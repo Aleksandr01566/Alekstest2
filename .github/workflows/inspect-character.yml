@@ -1,4 +1,5 @@
 name: Character asset inspection
+# Runs on the latest branch head so orientation and render verification stay in sync.
 
 on:
   workflow_dispatch:
