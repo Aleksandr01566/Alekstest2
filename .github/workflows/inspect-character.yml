@@ -29,6 +29,14 @@ jobs:
         run: |
           blender --background --python blender/inspect_character.py
 
+      - name: Build living room blockout
+        run: |
+          blender --background --python blender/build_rovno_povesit.py
+
+      - name: Render living room preview
+        run: |
+          blender --background --python blender/render_blockout_preview.py
+
       - name: Render character diagnostic views
         run: |
           blender --background --python blender/render_character_turntable.py
@@ -40,4 +48,6 @@ jobs:
           path: |
             output/character_inspection.json
             output/character_turntable/*.png
+            output/rovno_povesit_blockout.blend
+            output/rovno_povesit_preview.png
           if-no-files-found: error
