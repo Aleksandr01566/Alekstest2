@@ -5,7 +5,7 @@ The source OBJ is imported unchanged; character rigging is a separate stage.
 """
 from pathlib import Path
 import bpy
-from mathutils import Vector, Matrix
+from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "white_mesh.obj"
@@ -85,18 +85,17 @@ def import_character():
     root = bpy.data.objects.new("CHARACTER_ROOT__rig_pending", None)
     bpy.context.collection.objects.link(root)
     factor = 1.7 / height
-    # Bake each imported object's world transform into its vertices, then normalize
-    # around the combined character bounds. This avoids double transforms on parenting.
+    # Bake each imported object's world transform into its vertices, preserve source Z-up,
+    # then normalize around combined character bounds.
     for o in meshes:
         world_matrix = o.matrix_world.copy()
-        y_up_to_z_up = Matrix.Rotation(1.5707963267948966, 4, "X")
         for vertex in o.data.vertices:
             world_co = world_matrix @ vertex.co
-            vertex.co = (y_up_to_z_up @ (world_co - center)) * factor
+            vertex.co = (world_co - center) * factor
         o.matrix_world = Matrix.Identity(4)
         o.parent = root
     root.location = (0, -1.35, 0.87)
-    root["pipeline_note"] = "Imported geometry only; OBJ is Y-up and has been converted to Blender Z-up. Rig, weights and facial controls pending inspection."
+    root["pipeline_note"] = "Imported geometry only; source OBJ is already Z-up (Z dimension is dominant). Rig, weights and facial controls pending visual inspection."
     return root
 
 
