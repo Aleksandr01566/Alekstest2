@@ -14,6 +14,7 @@ on:
       - "blender/render_rig_pose_test.py"
       - "blender/animate_rovno_povesit.py"
       - "blender/render_animation_keyframes.py"
+      - "blender/render_movie_preview.py"
       - "audio/generate_audio.py"
       - "blender/build_rovno_povesit.py"
       - "blender/render_blockout_preview.py"
@@ -30,7 +31,7 @@ jobs:
       - name: Install Blender and headless rendering libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender libegl1 libgl1 libgles2
+          sudo apt-get install -y blender libegl1 libgl1 libgles2 ffmpeg
 
       - name: Inspect character mesh
         run: |
@@ -65,6 +66,13 @@ jobs:
         run: |
           python3 audio/generate_audio.py
           test -s output/audio/rovno_povesit_mix.wav
+
+      - name: Render 60-second animatic video
+        run: |
+          blender --background --python blender/render_movie_preview.py
+          ffmpeg -y -framerate 12 -i output/movie_frames/frame_%04d.png -i output/audio/rovno_povesit_mix.wav -c:v libx264 -pix_fmt yuv420p -crf 22 -c:a aac -b:a 160k -movflags +faststart -shortest output/rovno_povesit_animatic.mp4
+          test -s output/rovno_povesit_animatic.mp4
+          rm -rf output/movie_frames
 
       - name: Render animated storyboard keyframes
         run: |
