@@ -68,6 +68,49 @@ def area(name, loc, energy, size, color, target):
     return o
 
 
+def assign_character_materials(mesh):
+    palette = [
+        mat("CHAR_Hair_Deep", (0.025, 0.035, 0.055), 0.48),
+        mat("CHAR_Hair_Green_Accent", (0.045, 0.30, 0.16), 0.5),
+        mat("CHAR_Face_Skin", (0.68, 0.36, 0.24), 0.62),
+        mat("CHAR_Hoodie_Mustard", (0.88, 0.56, 0.055), 0.78),
+        mat("CHAR_Denim_Blue", (0.075, 0.18, 0.36), 0.82),
+        mat("CHAR_Limb_Skin", (0.66, 0.34, 0.23), 0.68),
+        mat("CHAR_Glove_Dark", (0.035, 0.045, 0.055), 0.65),
+        mat("CHAR_Shoe_Red", (0.62, 0.045, 0.055), 0.48),
+        mat("CHAR_Shoe_Green", (0.06, 0.34, 0.16), 0.48),
+        mat("CHAR_Sole_Ivory", (0.78, 0.73, 0.62), 0.7),
+    ]
+    mesh.data.materials.clear()
+    for material in palette:
+        mesh.data.materials.append(material)
+
+    for poly in mesh.data.polygons:
+        p = poly.center
+        x, y, z = p.x, p.y, p.z
+        ax = abs(x)
+        if z < -0.835:
+            index = 9
+        elif z < -0.77:
+            index = 7 if x < 0 else 8
+        elif z < -0.47:
+            index = 5
+        elif z < -0.14 and ax < 0.34:
+            index = 4
+        elif z < -0.14 and ax >= 0.34:
+            index = 6 if z > -0.30 else 5
+        elif z < 0.43:
+            index = 3
+        elif z < 0.68 and y < -0.19 and ax < 0.16:
+            index = 2
+        elif z > 0.65 and x > 0.12 and y < 0.05:
+            index = 1
+        else:
+            index = 0
+        poly.material_index = index
+        poly.use_smooth = True
+
+
 def import_character():
     # Prefer the validated rig generated earlier in the CI pipeline.
     if RIG_BLEND.exists():
@@ -81,6 +124,10 @@ def import_character():
         if len(rigs) != 1:
             raise RuntimeError("Rig file did not contain exactly one armature")
         rig = rigs[0]
+        character_meshes = [obj for obj in imported if obj.type == "MESH"]
+        if len(character_meshes) != 1:
+            raise RuntimeError("Rig file did not contain exactly one character mesh")
+        assign_character_materials(character_meshes[0])
         rig.location = (0.90, -2.75, 0.87)
         rig["pipeline_note"] = "First-pass deform rig with automatic weights; production deformation review pending."
         return rig
@@ -95,6 +142,8 @@ def import_character():
     meshes = [o for o in bpy.context.selected_objects if o.type == "MESH"]
     if not meshes:
         raise RuntimeError("OBJ import produced no mesh objects")
+    for obj in meshes:
+        assign_character_materials(obj)
     pts = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
     lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
     hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
