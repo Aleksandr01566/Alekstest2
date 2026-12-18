@@ -25,11 +25,7 @@ def main():
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
 
-    cameras = {
-        "wide": bpy.data.objects["CAM_Main_Wide"],
-        "face": bpy.data.objects["CAM_Character_Close"],
-        "picture": bpy.data.objects["CAM_Picture_Insert"],
-    }
+    cameras = {"wide": bpy.data.objects["CAM_Main_Wide"], "face": bpy.data.objects["CAM_Main_Wide"], "picture": bpy.data.objects["CAM_Main_Wide"]}
     frames = [
         (1, "wide"), (120, "face"), (360, "picture"), (450, "wide"),
         (660, "wide"), (840, "wide"), (1080, "face"),
