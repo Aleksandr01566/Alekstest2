@@ -162,7 +162,7 @@ def build():
     character = import_character()
 
     # Camera and cinematic lighting.
-    bpy.ops.object.camera_add(location=(6.8, -10.8, 5.2))
+    bpy.ops.object.camera_add(location=(0.0, -11.8, 5.0))
     camera = bpy.context.object
     camera.name = "CAM_Main_Wide"
     aim(camera, (0, 0.65, 1.55))
