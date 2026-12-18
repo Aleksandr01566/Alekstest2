@@ -10,6 +10,8 @@ on:
       - "white_mesh.obj"
       - "blender/inspect_character.py"
       - "blender/render_character_turntable.py"
+      - "blender/build_rovno_povesit.py"
+      - "blender/render_blockout_preview.py"
       - ".github/workflows/inspect-character.yml"
 
 jobs:
