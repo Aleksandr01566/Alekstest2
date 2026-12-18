@@ -9,6 +9,7 @@ from mathutils import Vector, Matrix
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "white_mesh.obj"
+RIG_BLEND = ROOT / "output" / "character_rig_test.blend"
 OUT = ROOT / "output"
 BLEND = OUT / "rovno_povesit_blockout.blend"
 FPS = 24
@@ -68,6 +69,23 @@ def area(name, loc, energy, size, color, target):
 
 
 def import_character():
+    # Prefer the validated rig generated earlier in the CI pipeline.
+    if RIG_BLEND.exists():
+        wanted = {"CHARACTER_RIG", "CHARACTER_MESH__working_copy"}
+        with bpy.data.libraries.load(str(RIG_BLEND), link=False) as (data_from, data_to):
+            data_to.objects = [name for name in data_from.objects if name in wanted]
+        imported = [obj for obj in data_to.objects if obj is not None]
+        for obj in imported:
+            bpy.context.collection.objects.link(obj)
+        rigs = [obj for obj in imported if obj.type == "ARMATURE"]
+        if len(rigs) != 1:
+            raise RuntimeError("Rig file did not contain exactly one armature")
+        rig = rigs[0]
+        rig.location = (0, -1.35, 0.87)
+        rig["pipeline_note"] = "First-pass deform rig with automatic weights; production deformation review pending."
+        return rig
+
+    # Fallback for local runs where the rig test has not yet been generated.
     if not MODEL.exists():
         raise FileNotFoundError(f"Missing character model: {MODEL}")
     if hasattr(bpy.ops.wm, "obj_import"):
@@ -85,17 +103,14 @@ def import_character():
     root = bpy.data.objects.new("CHARACTER_ROOT__rig_pending", None)
     bpy.context.collection.objects.link(root)
     factor = 1.7 / height
-    # Bake each imported object's world transform into its vertices, preserve source Z-up,
-    # then normalize around combined character bounds.
-    for o in meshes:
-        world_matrix = o.matrix_world.copy()
-        for vertex in o.data.vertices:
-            world_co = world_matrix @ vertex.co
-            vertex.co = (world_co - center) * factor
-        o.matrix_world = Matrix.Identity(4)
-        o.parent = root
+    for obj in meshes:
+        world_matrix = obj.matrix_world.copy()
+        for vertex in obj.data.vertices:
+            vertex.co = (world_matrix @ vertex.co - center) * factor
+        obj.matrix_world = Matrix.Identity(4)
+        obj.parent = root
     root.location = (0, -1.35, 0.87)
-    root["pipeline_note"] = "Imported geometry only; source OBJ is already Z-up (Z dimension is dominant). Rig, weights and facial controls pending visual inspection."
+    root["pipeline_note"] = "Fallback imported mesh; validated rig file was not found."
     return root
 
 
@@ -207,8 +222,8 @@ def build():
 
     scene.view_settings.view_transform = "AgX"
     scene["project_title"] = "Ровно повесить"
-    scene["stage"] = "procedural environment and storyboard blockout; not final animation"
-    scene["next_steps"] = "inspect imported character, orient it, build rig/face controls, animate shots, add planet/space set, render and sound"
+    scene["stage"] = "procedural environment and rigged character blockout; acting animation pending"
+    scene["next_steps"] = "review automatic skin weights, animate acting and picture gag, build planet/space sequence, final lighting, render and sound"
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
     print("Saved:", BLEND)
     print("Character root:", character.name)
