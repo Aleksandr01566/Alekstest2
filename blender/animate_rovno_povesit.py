@@ -90,7 +90,7 @@ def main():
     for obj in list(scene.objects):
         if obj in excluded or obj.type in {"CAMERA", "LIGHT"}:
             continue
-        if obj.parent is not None and obj.parent == set_root:
+        if obj.parent is not None:
             continue
         world = obj.matrix_world.copy()
         obj.parent = set_root
