@@ -4,7 +4,7 @@ Run: blender --background --python blender/render_character_turntable.py
 from pathlib import Path
 import math
 import bpy
-from mathutils import Vector, Matrix
+from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "white_mesh.obj"
@@ -34,11 +34,10 @@ def build():
     lo = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
     hi = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
     center = (lo + hi) * 0.5
-    convert = Matrix.Rotation(math.pi / 2, 4, "X")
     for obj in meshes:
         world = obj.matrix_world.copy()
         for v in obj.data.vertices:
-            v.co = convert @ (world @ v.co - center)
+            v.co = world @ v.co - center
         obj.matrix_world = Matrix.Identity(4)
         obj.data.materials.clear()
         clay = bpy.data.materials.get("Diagnostic_Clay") or bpy.data.materials.new("Diagnostic_Clay")
@@ -103,7 +102,11 @@ def build():
         scene.render.filepath = str(OUT / f"{label}.png")
         bpy.ops.render.render(write_still=True)
 
-    print("Rendered diagnostic views:", ", ".join(views))
+    expected = [OUT / f"{label}.png" for label in views]
+    missing = [str(path) for path in expected if not path.exists() or path.stat().st_size < 1000]
+    if missing:
+        raise RuntimeError("Missing or empty diagnostic renders: " + ", ".join(missing))
+    print("Rendered and verified diagnostic views:", ", ".join(str(p) for p in expected))
 
 
 if __name__ == "__main__":
