@@ -1,17 +1,34 @@
-# Asset review
+# Исходные ассеты — техническая проверка
 
-## Preserved source files
+## Подтверждённые данные
 
-The initial repository scan found a primary OBJ mesh, four SVG character/reference files, a collection of JPG images, and one GIF.
+### `white_mesh.obj`
+- Размер текстового OBJ: около 7.27 МБ.
+- 96 097 вершин.
+- 192 270 граней, все треугольные.
+- В OBJ нет записей UV (`vt`) и нормалей (`vn`).
+- Габариты исходных координат: X ≈ 1.028, Y ≈ 1.956, Z ≈ 0.675.
+- По габаритам доминирующая вертикальная ось — Y, а не Z. Сценарий импорта переводит Y-up в Blender Z-up перед нормализацией масштаба.
+- OBJ содержит только вершины и треугольные грани; нет групп объектов или материалов.
 
-The SVG files contain vector paths and named groups such as body-part layers. They should be retained as useful character design references while the OBJ mesh is evaluated.
+### SVG-референсы
+- `character_front (1).svg`: группы `legs`, `robe`, `sleeve`, `arm`, `head`; отдельные контуры кожи, волос, глаз/лица, рта, узоров одежды, манжет и обуви.
+- `character_back (1).svg`: задний вид с соответствующими группами одежды, рук, головы, волос и ног.
+- `character_three_quarter (1).svg`: трёхчетвертной ракурс, полезный для объёма головы, лица и силуэта.
+- `character_layers_v2.svg`: более чистая слоистая версия; содержит отдельные группы/контуры тела, одежды, волос, рук и ног, а также паттерн ананаса.
+- SVG — ценные референсы дизайна и цветовых областей, но сами по себе не доказывают, что OBJ имеет такую же сегментацию.
 
-## Pending checks
+## Что пока неизвестно
+- Является ли OBJ одним связным телом или состоит из множества островов.
+- Есть ли открытые границы, неманифолдные рёбра, самопересечения или тонкие участки.
+- Направление взгляда/перед персонажа в координатах OBJ.
+- Насколько геометрия подходит для автоматического скелетного риггинга и лицевых деформаций.
 
-- Confirm whether the OBJ contains a complete watertight surface mesh, multiple disconnected parts, or a point-cloud-like export.
-- Inspect scale, orientation, normals, UVs, and material assignments in Blender.
-- Review JPG/GIF contents to identify turnarounds, texture references, or redundant exports.
-- Compare the OBJ silhouette with the front/back/three-quarter SVG references.
-- Determine whether the character has separate facial geometry suitable for facial controls.
+## Следующая техническая операция
+Запустить `blender/inspect_character.py` в Blender. Скрипт создаёт `output/character_inspection.json` со статистикой топологии, связных компонент, габаритов, UV и проблемных рёбер. Только после этого выбирать стратегию:
+1. автоматический риггинг исходной сетки, если топология подходит;
+2. разделение на части/ремеш или ретопология, если сетка не годится для деформации;
+3. отдельные лицевые контролы или 2D/3D-гибрид, если лицо нельзя надёжно анимировать на исходной сетке.
 
-Do not delete source references until these checks are complete.
+## Статус
+Проверка OBJ по текстовой структуре выполнена. Геометрические тесты Blender ещё не запускались, поэтому пригодность к риггингу не подтверждена. Исходные ассеты не удалялись.
