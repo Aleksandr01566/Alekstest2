@@ -99,11 +99,13 @@ def main():
     # New coverage cameras: a face close-up and a picture insert.
     face_cam = add_camera("CAM_Character_Close", (0.9, 0.65, 1.95), (0.9, -2.75, 1.55), 58)
     picture_cam = add_camera("CAM_Picture_Insert", (0.75, 0.0, 2.35), (0.75, 3.12, 2.35), 42)
-    # Close-up cameras ride with the room so they remain clear during the tilt.
-    for cam in (face_cam, picture_cam):
-        world = cam.matrix_world.copy()
-        cam.parent = set_root
-        cam.matrix_world = world
+    # The face camera rides with the room; the picture insert follows the picture as it falls.
+    face_world = face_cam.matrix_world.copy()
+    face_cam.parent = set_root
+    face_cam.matrix_world = face_world
+    picture_world = picture_cam.matrix_world.copy()
+    picture_cam.parent = picture_pivot
+    picture_cam.matrix_world = picture_world
 
     main_cam = bpy.data.objects.get("CAM_Main_Wide")
     if main_cam is None:
