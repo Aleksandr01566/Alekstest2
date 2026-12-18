@@ -4,7 +4,7 @@ Run: blender --background --python blender/render_character_turntable.py
 from pathlib import Path
 import math
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "white_mesh.obj"
