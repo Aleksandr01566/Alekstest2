@@ -62,10 +62,17 @@ def main():
         "neutral": {},
         "reach_left_x": {"upper_arm.L": (0.75, 0, 0), "forearm.L": (-0.35, 0, 0)},
         "reach_left_z": {"upper_arm.L": (0, 0, 0.75), "forearm.L": (0, 0, -0.35)},
+        "reach_forward_z": {"upper_arm.L": (0, 0, 0.85), "forearm.L": (0, 0, -0.45)},
         "both_arms_z": {"upper_arm.L": (0, 0, 0.65), "upper_arm.R": (0, 0, -0.65)},
     }
     for name, rotations in poses.items():
         clear_pose(rig)
+        rig.rotation_euler[2] = 3.14159265 if name == "reach_forward_z" else 0.0
+        if name == "reach_forward_z":
+            cam.location = (0, 4.5, 0.08)
+        else:
+            cam.location = (0, -4.5, 0.08)
+        aim(cam, (0, 0, 0))
         for bone_name, rotation in rotations.items():
             rig.pose.bones[bone_name].rotation_euler = rotation
         scene.frame_set(1)
