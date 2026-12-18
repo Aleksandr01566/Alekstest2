@@ -190,13 +190,13 @@ def build():
     cube("Ceiling_Cornice", (0, 3.18, 3.88), (7.8, 0.16, 0.18), trim, 0.025)
 
     # Feature picture on the back wall; the slight initial tilt is the story's visual hook.
-    frame = cube("PICTURE_Gold_Frame", (0.75, 3.12, 2.35), (1.35, 0.12, 1.75), gold, 0.055)
-    art = cube("PICTURE_Canvas", (0.75, 3.045, 2.35), (1.16, 0.025, 1.56), canvas, 0.008)
+    frame = cube("PICTURE_Gold_Frame", (0.75, 3.12, 1.95), (1.35, 0.12, 1.75), gold, 0.055)
+    art = cube("PICTURE_Canvas", (0.75, 3.045, 1.95), (1.16, 0.025, 1.56), canvas, 0.008)
     frame.rotation_euler[1] = 0.10
     art.rotation_euler[1] = 0.10
     # Small abstract landscape on canvas.
-    uv_sphere("Painting_Sun", (0.48, 3.012, 2.72), (0.20, 0.025, 0.20), gold)
-    hill = cube("Painting_Hill", (0.82, 3.008, 2.05), (0.82, 0.02, 0.28), green, 0.08)
+    uv_sphere("Painting_Sun", (0.48, 3.012, 2.32), (0.20, 0.025, 0.20), gold)
+    hill = cube("Painting_Hill", (0.82, 3.008, 1.65), (0.82, 0.02, 0.28), green, 0.08)
 
     # Furniture, deliberately designed as clean stylized shapes.
     cube("SOFA_Base", (-0.9, -0.45, 0.42), (2.65, 1.0, 0.48), sofa_m, 0.18)
