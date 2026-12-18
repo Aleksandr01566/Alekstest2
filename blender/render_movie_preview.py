@@ -1,5 +1,6 @@
 """Render a 60-second 12 fps Workbench animatic frame sequence."""
 from pathlib import Path
+import sys
 import bpy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,17 +45,25 @@ def main():
     scene.render.image_settings.color_mode = "RGB"
     scene.render.image_settings.compression = 20
 
-    frames = range(1, 1440, 2)  # 720 frames at 12 fps = 60 seconds
-    for index, frame in enumerate(frames, start=1):
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    start_index = int(args[0]) if len(args) > 0 else 1
+    end_index = int(args[1]) if len(args) > 1 else 720
+    if not (1 <= start_index <= end_index <= 720):
+        raise ValueError("Chunk range must be within 1..720")
+    for index in range(start_index, end_index + 1):
+        frame = 1 + 2 * (index - 1)
         scene.frame_set(frame)
         scene.camera = bpy.data.objects[camera_for(frame)]
         scene.render.filepath = str(OUT / ("frame_%04d.png" % index))
         bpy.ops.render.render(write_still=True)
-        if index % 60 == 0:
-            print("Rendered %d / 720 animatic frames" % index)
-    if len(list(OUT.glob("frame_*.png"))) != 720:
-        raise RuntimeError("Expected 720 animatic frames")
-    print("Rendered 720 frames to", OUT)
+        if index % 20 == 0 or index == end_index:
+            print("Rendered animatic frame %d / 720" % index)
+    expected = end_index - start_index + 1
+    chunk_files = [OUT / ("frame_%04d.png" % i) for i in range(start_index, end_index + 1)]
+    missing = [str(path) for path in chunk_files if not path.exists() or path.stat().st_size < 1000]
+    if missing:
+        raise RuntimeError("Missing frames in chunk: " + ", ".join(missing))
+    print("Rendered chunk %d-%d (%d frames)" % (start_index, end_index, expected))
 
 
 if __name__ == "__main__":
