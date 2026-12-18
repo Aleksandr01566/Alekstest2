@@ -62,14 +62,14 @@ def main():
     picture_objects = [o for o in scene.objects if o.name in picture_names]
     picture_pivot = bpy.data.objects.new("PICTURE_PIVOT", None)
     scene.collection.objects.link(picture_pivot)
-    picture_pivot.location = (0.75, 3.12, 2.35)
+    picture_pivot.location = (0.75, 3.12, 1.95)
     for obj in picture_objects:
         world = obj.matrix_world.copy()
         obj.parent = picture_pivot
         obj.matrix_world = world
 
     # A small nail is the final physical punchline.
-    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.014, depth=0.18, location=(0.75, 3.00, 3.24))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.014, depth=0.18, location=(0.75, 3.00, 2.84))
     nail = bpy.context.object
     nail.name = "PICTURE_Nail"
     nail.rotation_euler[0] = math.pi / 2
@@ -170,7 +170,7 @@ def main():
 
     # New coverage cameras: a face close-up and a picture insert.
     face_cam = add_camera("CAM_Character_Close", (0.9, 0.65, 1.95), (0.9, -2.75, 1.55), 58)
-    picture_cam = add_camera("CAM_Picture_Insert", (0.75, 0.0, 2.35), (0.75, 3.12, 2.35), 42)
+    picture_cam = add_camera("CAM_Picture_Insert", (0.75, 0.0, 1.95), (0.75, 3.12, 1.95), 42)
     # The face camera rides with the room; the picture insert follows the picture as it falls.
     face_world = face_cam.matrix_world.copy()
     face_cam.parent = set_root
@@ -199,11 +199,11 @@ def main():
     upper = rig.pose.bones["upper_arm.L"]
     fore = rig.pose.bones["forearm.L"]
     for frame, angle in [(1, 0.0), (300, 0.0), (350, 0.82), (405, 0.95), (450, 0.0), (1440, 0.0)]:
-        upper.rotation_euler[0] = angle
-        upper.keyframe_insert(data_path="rotation_euler", index=0, frame=frame)
+        upper.rotation_euler[2] = angle
+        upper.keyframe_insert(data_path="rotation_euler", index=2, frame=frame)
     for frame, angle in [(1, 0.0), (300, 0.0), (350, -0.38), (405, -0.50), (450, 0.0), (1440, 0.0)]:
-        fore.rotation_euler[0] = angle
-        fore.keyframe_insert(data_path="rotation_euler", index=0, frame=frame)
+        fore.rotation_euler[2] = angle
+        fore.keyframe_insert(data_path="rotation_euler", index=2, frame=frame)
 
     # The picture is corrected briefly, then the whole room starts to tilt.
     key_rotation(picture_pivot, 1, [(1, 0.10), (300, 0.10), (405, 0.0), (450, 0.0), (840, 0.0), (1080, 0.0), (1260, 0.0), (1300, 0.65), (1360, 1.10), (1440, 1.10)])
