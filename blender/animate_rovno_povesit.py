@@ -98,7 +98,13 @@ def main():
 
     # New coverage cameras: a face close-up and a picture insert.
     face_cam = add_camera("CAM_Character_Close", (0.9, 0.65, 1.95), (0.9, -2.75, 1.55), 58)
-    picture_cam = add_camera("CAM_Picture_Insert", (0.75, 1.75, 2.45), (0.75, 3.12, 2.35), 62)
+    picture_cam = add_camera("CAM_Picture_Insert", (0.75, 0.0, 2.35), (0.75, 3.12, 2.35), 42)
+    # Close-up cameras ride with the room so they remain clear during the tilt.
+    for cam in (face_cam, picture_cam):
+        world = cam.matrix_world.copy()
+        cam.parent = set_root
+        cam.matrix_world = world
+
     main_cam = bpy.data.objects.get("CAM_Main_Wide")
     if main_cam is None:
         raise RuntimeError("Main wide camera not found")
@@ -126,8 +132,8 @@ def main():
         fore.keyframe_insert(data_path="rotation_euler", index=0, frame=frame)
 
     # The picture is corrected briefly, then the whole room starts to tilt.
-    key_rotation(picture_pivot, 1, [(1, 0.10), (300, 0.10), (405, 0.0), (450, 0.0), (840, 0.0), (1080, 0.0), (1260, 0.0), (1300, 0.55), (1360, 0.90), (1440, 0.90)])
-    key_location(picture_pivot, 2, [(1, 0.0), (1260, 0.0), (1300, -0.25), (1360, -1.0), (1440, -1.0)])
+    key_rotation(picture_pivot, 1, [(1, 0.10), (300, 0.10), (405, 0.0), (450, 0.0), (840, 0.0), (1080, 0.0), (1260, 0.0), (1300, 0.65), (1360, 1.10), (1440, 1.10)])
+    key_location(picture_pivot, 2, [(1, 0.0), (1260, 0.0), (1300, -0.55), (1360, -2.0), (1440, -2.2)])
     key_rotation(set_root, 1, [(1, 0.0), (480, 0.0), (540, 0.10), (660, 0.28), (840, 0.82), (1080, 1.45), (1200, 1.45), (1440, 1.45)])
 
     # The character follows the room tilt, then drifts free in the final gag.
