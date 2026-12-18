@@ -69,6 +69,20 @@ jobs:
           python3 audio/generate_audio.py
           test -s output/audio/rovno_povesit_mix.wav
 
+      - name: Render Eevee look-development samples
+        run: |
+          blender --background --python blender/render_eevee_keyframes.py
+          test -s output/eevee_samples/frame_0001.png
+          test -s output/eevee_samples/frame_0840.png
+          test -s output/eevee_samples/frame_1360.png
+
+      - name: Upload Eevee look-development samples
+        uses: actions/upload-artifact@v4
+        with:
+          name: eevee-lookdev-samples
+          path: output/eevee_samples/*.png
+          if-no-files-found: error
+
       - name: Render 60-second animatic video
         run: |
           for start in $(seq 1 60 720); do
@@ -78,13 +92,6 @@ jobs:
           ffmpeg -y -framerate 12 -i output/movie_frames/frame_%04d.png -i output/audio/rovno_povesit_mix.wav -c:v libx264 -pix_fmt yuv420p -crf 22 -c:a aac -b:a 160k -movflags +faststart -shortest output/rovno_povesit_animatic.mp4
           test -s output/rovno_povesit_animatic.mp4
           rm -rf output/movie_frames
-
-      - name: Render Eevee look-development samples
-        run: |
-          blender --background --python blender/render_eevee_keyframes.py
-          test -s output/eevee_samples/frame_0001.png
-          test -s output/eevee_samples/frame_0840.png
-          test -s output/eevee_samples/frame_1360.png
 
       - name: Render animated storyboard keyframes
         run: |
