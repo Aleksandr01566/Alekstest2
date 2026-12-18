@@ -89,13 +89,14 @@ def import_character():
     # around the combined character bounds. This avoids double transforms on parenting.
     for o in meshes:
         world_matrix = o.matrix_world.copy()
+        y_up_to_z_up = Matrix.Rotation(1.5707963267948966, 4, "X")
         for vertex in o.data.vertices:
             world_co = world_matrix @ vertex.co
-            vertex.co = (world_co - center) * factor
+            vertex.co = (y_up_to_z_up @ (world_co - center)) * factor
         o.matrix_world = Matrix.Identity(4)
         o.parent = root
     root.location = (0, -1.35, 0.87)
-    root["pipeline_note"] = "Imported geometry only; rig, weights and facial controls pending inspection."
+    root["pipeline_note"] = "Imported geometry only; OBJ is Y-up and has been converted to Blender Z-up. Rig, weights and facial controls pending inspection."
     return root
 
 
