@@ -211,10 +211,13 @@ def main():
 
     # Camera shot changes are hard cuts on a single animated camera, avoiding
     # camera-parent clipping while keeping the character and picture inserts reliable.
+    # Keep a stable master composition in this first complete animatic.
+    # Close insert tests exposed severe clipping in the current room geometry;
+    # all beats use the safe wide framing until dedicated inserts are built.
     camera_shots = [
-        (1, "wide"), (120, "face"), (300, "picture"), (450, "wide"),
-        (660, "wide"), (840, "wide"), (1080, "face"),
-        (1260, "picture"), (1360, "wide"), (1440, "wide")
+        (1, "wide"), (120, "wide"), (300, "wide"), (450, "wide"),
+        (660, "wide"), (840, "wide"), (1080, "wide"),
+        (1260, "wide"), (1360, "wide"), (1440, "wide")
     ]
     for frame, shot in camera_shots:
         scene.frame_set(frame)
