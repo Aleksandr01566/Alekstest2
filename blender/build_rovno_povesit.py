@@ -5,7 +5,7 @@ The source OBJ is imported unchanged; character rigging is a separate stage.
 """
 from pathlib import Path
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "white_mesh.obj"
