@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 import bpy
 import bmesh
-from mathutils import Vector, Matrix
+from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "white_mesh.obj"
@@ -77,12 +77,8 @@ def main():
     lo = [min(p[i] for p in bounds) for i in range(3)]
     hi = [max(p[i] for p in bounds) for i in range(3)]
     size = [hi[i] - lo[i] for i in range(3)]
-    # The source OBJ's dominant vertical axis is Y; show dimensions after conversion.
-    converted = Matrix.Rotation(1.5707963267948966, 4, "X")
-    points = [converted @ p for p in bounds]
-    converted_lo = [min(p[i] for p in points) for i in range(3)]
-    converted_hi = [max(p[i] for p in points) for i in range(3)]
-    converted_size = [converted_hi[i] - converted_lo[i] for i in range(3)]
+    # The source OBJ is already Z-up: Z is the dominant dimension.
+    vertical_axis = max(range(3), key=lambda axis: size[axis])
 
     report = {
         "source": "white_mesh.obj",
@@ -94,14 +90,15 @@ def main():
         "source_bounds_min": lo,
         "source_bounds_max": hi,
         "source_dimensions": size,
-        "converted_Y_up_to_Z_up_dimensions": converted_size,
+        "inferred_vertical_axis": ["X", "Y", "Z"][vertical_axis],
+        "dimensions_preserving_source_orientation": size,
         "boundary_edges": boundary_edges,
         "nonmanifold_edges": nonmanifold_edges,
         "loose_edges": loose_edges,
         "zero_area_faces": zero_area_faces,
         "connected_vertex_islands": len(components),
         "largest_islands_vertex_counts": sorted(components, reverse=True)[:20],
-        "note": "OBJ contains no authored UV coordinates or normals; Blender recalculates shading normals on import."
+        "note": "OBJ contains no authored UV coordinates or normals; source Z is the dominant axis, so geometry is preserved without axis conversion."
     }
     OUT.mkdir(exist_ok=True)
     REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8")
