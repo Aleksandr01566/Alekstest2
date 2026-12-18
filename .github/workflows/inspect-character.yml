@@ -11,6 +11,7 @@ on:
       - "blender/inspect_character.py"
       - "blender/render_character_turntable.py"
       - "blender/rig_character.py"
+      - "blender/render_rig_pose_test.py"
       - "blender/build_rovno_povesit.py"
       - "blender/render_blockout_preview.py"
       - ".github/workflows/inspect-character.yml"
@@ -38,6 +39,14 @@ jobs:
           blender --background --python blender/rig_character.py
           test -s output/character_rig_test.blend
           test -s output/character_rig_report.json
+
+      - name: Render character rig pose tests
+        run: |
+          blender --background --python blender/render_rig_pose_test.py
+          test -s output/rig_pose_tests/neutral.png
+          test -s output/rig_pose_tests/reach_left_x.png
+          test -s output/rig_pose_tests/reach_left_z.png
+          test -s output/rig_pose_tests/both_arms_z.png
 
       - name: Build living room blockout
         run: |
