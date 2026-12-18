@@ -51,6 +51,7 @@ jobs:
           test -s output/rig_pose_tests/neutral.png
           test -s output/rig_pose_tests/reach_left_x.png
           test -s output/rig_pose_tests/reach_left_z.png
+          test -s output/rig_pose_tests/reach_forward_z.png
           test -s output/rig_pose_tests/both_arms_z.png
 
       - name: Build living room blockout
