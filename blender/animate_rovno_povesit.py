@@ -115,10 +115,10 @@ def main():
     land.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.12, 0.38, 0.20, 1)
     land.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value = 0.9
     for name, location, scale in [
-        ("Land_A", (-1.0, 3.25, 2.45), (0.85, 0.10, 0.42)),
-        ("Land_B", (0.95, 3.22, 1.25), (0.72, 0.10, 0.55)),
-        ("Land_C", (0.10, 3.20, 3.45), (0.46, 0.08, 0.28)),
-        ("Land_D", (-1.55, 3.32, 0.65), (0.38, 0.07, 0.25)),
+        ("Land_A", (-1.0, 3.05, 2.45), (0.85, 0.10, 0.42)),
+        ("Land_B", (0.95, 3.05, 1.25), (0.72, 0.10, 0.55)),
+        ("Land_C", (0.10, 3.05, 3.45), (0.46, 0.08, 0.28)),
+        ("Land_D", (-1.55, 3.05, 0.65), (0.38, 0.07, 0.25)),
     ]:
         bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1, location=location)
         patch = bpy.context.object
