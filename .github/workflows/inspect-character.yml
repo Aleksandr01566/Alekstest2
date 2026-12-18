@@ -30,18 +30,25 @@ jobs:
       - name: Inspect character mesh
         run: |
           blender --background --python blender/inspect_character.py
+          test -s output/character_inspection.json
 
       - name: Build living room blockout
         run: |
           blender --background --python blender/build_rovno_povesit.py
+          test -s output/rovno_povesit_blockout.blend
 
       - name: Render living room preview
         run: |
           blender --background --python blender/render_blockout_preview.py
+          test -s output/rovno_povesit_preview.png
 
       - name: Render character diagnostic views
         run: |
           blender --background --python blender/render_character_turntable.py
+          test -s output/character_turntable/front.png
+          test -s output/character_turntable/right.png
+          test -s output/character_turntable/back.png
+          test -s output/character_turntable/left.png
 
       - name: List generated outputs
         if: always()
