@@ -53,9 +53,9 @@ def main():
         raise RuntimeError("Rigged character mesh not found")
 
     # The character faces the crooked picture on the back wall.
-    rig.rotation_euler[2] = math.pi
-    rig.keyframe_insert(data_path="rotation_euler", index=2, frame=1)
-    rig.keyframe_insert(data_path="rotation_euler", index=2, frame=1440)
+    for frame, angle in [(1, math.pi), (120, 0.0), (240, math.pi), (300, math.pi), (450, math.pi), (840, math.pi), (1080, 0.0), (1160, 0.0), (1260, math.pi), (1360, math.pi), (1440, math.pi)]:
+        rig.rotation_euler[2] = angle
+        rig.keyframe_insert(data_path="rotation_euler", index=2, frame=frame)
 
     # A pivot keeps the frame, canvas and artwork aligned as one prop.
     picture_names = {"PICTURE_Gold_Frame", "PICTURE_Canvas", "Painting_Sun", "Painting_Hill"}
@@ -168,20 +168,14 @@ def main():
             obj.hide_render = True
             obj.keyframe_insert(data_path="hide_render", frame=840)
 
-    # New coverage cameras: a face close-up and a picture insert.
-    face_cam = add_camera("CAM_Character_Close", (0.9, 0.65, 1.95), (0.9, -2.75, 1.55), 58)
-    picture_cam = add_camera("CAM_Picture_Insert", (0.75, 0.0, 1.95), (0.75, 3.12, 1.95), 42)
-    # The face camera rides with the room; the picture insert follows the picture as it falls.
-    face_world = face_cam.matrix_world.copy()
-    face_cam.parent = set_root
-    face_cam.matrix_world = face_world
-    picture_world = picture_cam.matrix_world.copy()
-    picture_cam.parent = picture_pivot
-    picture_cam.matrix_world = picture_world
-
+    # One reliable camera is animated between wide, face and picture-insert framings.
     main_cam = bpy.data.objects.get("CAM_Main_Wide")
     if main_cam is None:
         raise RuntimeError("Main wide camera not found")
+    if main_cam.animation_data:
+        main_cam.animation_data_clear()
+    if main_cam.data.animation_data:
+        main_cam.data.animation_data_clear()
     scene.camera = main_cam
 
     # Character acting: notice, reach, correct, recoil, then float.
@@ -215,19 +209,50 @@ def main():
     key_location(rig, 2, [(1, 0.87), (1080, 0.87), (1140, 1.05), (1200, 1.32), (1260, 1.45), (1440, 1.45)])
     key_location(nail, 2, [(1, nail.location.z), (1260, nail.location.z), (1290, nail.location.z - 0.55), (1320, nail.location.z - 1.15)])
 
+    # Camera shot changes are hard cuts on a single animated camera, avoiding
+    # camera-parent clipping while keeping the character and picture inserts reliable.
+    camera_shots = [
+        (1, "wide"), (120, "face"), (300, "picture"), (450, "wide"),
+        (660, "wide"), (840, "wide"), (1080, "face"),
+        (1260, "picture"), (1360, "wide"), (1440, "wide")
+    ]
+    for frame, shot in camera_shots:
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        if shot == "wide":
+            location = (0.0, -13.2, 5.0)
+            target = (0.0, 0.65, 1.30)
+            lens = 40
+        elif shot == "face":
+            character_pos = rig.matrix_world.translation.copy()
+            target = (character_pos.x, character_pos.y, character_pos.z + 0.68)
+            location = (character_pos.x, character_pos.y - 3.8, character_pos.z + 0.95)
+            lens = 58
+        else:
+            picture_pos = picture_pivot.matrix_world.translation.copy()
+            target = tuple(picture_pos)
+            location = (picture_pos.x, picture_pos.y - 4.0, picture_pos.z + 0.12)
+            lens = 50
+        main_cam.location = location
+        aim(main_cam, target)
+        main_cam.data.lens = lens
+        main_cam.keyframe_insert(data_path="location", frame=frame)
+        main_cam.keyframe_insert(data_path="rotation_euler", frame=frame)
+        main_cam.data.keyframe_insert(data_path="lens", frame=frame)
+
     # Cinematic coverage with camera-bound timeline markers.
     for marker in list(scene.timeline_markers):
         scene.timeline_markers.remove(marker)
     coverage = [
         (1, "01 — Wide: crooked picture", main_cam),
-        (120, "02 — Close: character notices", face_cam),
-        (300, "03 — Insert: hand and picture", picture_cam),
+        (120, "02 — Close: character notices", main_cam),
+        (300, "03 — Insert: hand and picture", main_cam),
         (450, "04 — Wide: first correction", main_cam),
         (480, "05 — The wall begins to tilt", main_cam),
         (660, "06 — The house follows", main_cam),
         (840, "07 — The world tips", main_cam),
-        (1080, "08 — Weightlessness", face_cam),
-        (1260, "09 — The nail gives way", picture_cam),
+        (1080, "08 — Weightlessness", main_cam),
+        (1260, "09 — The nail gives way", main_cam),
         (1360, "10 — The picture drops", main_cam),
         (1440, "11 — Final hold", main_cam),
     ]
@@ -254,6 +279,11 @@ def main():
             interpolation = "CONSTANT" if fcurve.data_path == "hide_render" else "BEZIER"
             for key in fcurve.keyframe_points:
                 key.interpolation = interpolation
+    for animation in (main_cam.animation_data, main_cam.data.animation_data):
+        if animation and animation.action:
+            for fcurve in animation.action.fcurves:
+                for key in fcurve.keyframe_points:
+                    key.interpolation = "CONSTANT"
     scene.frame_set(1)
     scene.camera = main_cam
     bpy.ops.wm.save_as_mainfile(filepath=str(DEST))
