@@ -19,10 +19,10 @@ jobs:
       - name: Check out project
         uses: actions/checkout@v4
 
-      - name: Install Blender
+      - name: Install Blender and headless rendering libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender libegl1 libgl1 libgles2
 
       - name: Inspect character mesh
         run: |
